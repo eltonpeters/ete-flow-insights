@@ -16,6 +16,9 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
+        // Google branding guidelines mandate these exact colors for the sign-in button.
+        google: "border border-[#747775] bg-[#FFFFFF] text-[#1F1F1F] font-medium hover:bg-[#F7F8F8]",
+        field: "h-auto min-h-12 justify-start border-2 border-input bg-card text-foreground hover:border-primary data-[active=true]:border-primary data-[active=true]:bg-accent",
       },
       size: {
         default: "h-9 px-4 py-2",
