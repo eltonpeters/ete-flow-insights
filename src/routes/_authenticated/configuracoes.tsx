@@ -98,7 +98,7 @@ function PointDialog({ value, onClose }: { value: Partial<SamplingPoint>; onClos
   const qc = useQueryClient();
   const [v, setV] = useState({ ...value, aliasesText: (value.aliases ?? []).join(", ") });
   async function save() {
-    if (!v.code || !v.name) return toast.error("Informe código e nome.");
+    if (!v.code || !v.name) { toast.error("Informe código e nome."); return; }
     const row = {
       code: v.code.trim().toUpperCase(),
       name: v.name.trim(),
@@ -110,7 +110,7 @@ function PointDialog({ value, onClose }: { value: Partial<SamplingPoint>; onClos
       aliases: v.aliasesText.split(",").map((s) => s.trim()).filter(Boolean),
     };
     const { error } = v.id ? await supabase.from("sampling_points").update(row).eq("id", v.id) : await supabase.from("sampling_points").insert(row);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Ponto salvo.");
     qc.invalidateQueries();
     onClose();
@@ -186,7 +186,7 @@ function ParamDialog({ value, onClose }: { value: Partial<Parameter>; onClose: (
     aliasesText: (value.aliases ?? []).join(", "),
   });
   async function save() {
-    if (!v.acronym || !v.name) return toast.error("Informe sigla e nome.");
+    if (!v.acronym || !v.name) { toast.error("Informe sigla e nome."); return; }
     const row = {
       acronym: v.acronym.trim(),
       name: v.name.trim(),
@@ -203,7 +203,7 @@ function ParamDialog({ value, onClose }: { value: Partial<Parameter>; onClose: (
       aliases: v.aliasesText.split(",").map((s) => s.trim()).filter(Boolean),
     };
     const { error } = v.id ? await supabase.from("parameters").update(row).eq("id", v.id) : await supabase.from("parameters").insert(row);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Parâmetro salvo. Situações dos resultados recalculadas.");
     qc.invalidateQueries();
     onClose();
@@ -257,7 +257,7 @@ function Plano() {
         : existing
           ? await supabase.from("point_parameters").update({ frequency: value as Frequency }).eq("id", existing.id)
           : await supabase.from("point_parameters").insert({ point_id: pointId, parameter_id: parameterId, frequency: value as Frequency });
-    if (res.error) return toast.error(res.error.message);
+    if (res.error) { toast.error(res.error.message); return; }
     qc.invalidateQueries();
   }
   const opts = [{ value: "none", label: "—" }, ...FREQUENCIES.map((f) => ({ value: f, label: FREQUENCY_LABEL[f] }))];

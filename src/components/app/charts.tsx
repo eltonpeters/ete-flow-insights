@@ -44,7 +44,7 @@ export function TimeSeriesChart({
     o[r.point_code!] = Number(r.value);
     byDay.set(d, o);
   }
-  const data = [...byDay.values()].sort((a, b) => String(a.day).localeCompare(String(b.day)));
+  const data = [...byDay.values()].sort((a, b) => String(a["day"]).localeCompare(String(b["day"])));
   const log = ["ECOLI", "CT"].includes(parameter.acronym);
   if (!data.length) return <div className="flex h-40 items-center justify-center text-sm text-muted-foreground">Sem dados no período.</div>;
   return (

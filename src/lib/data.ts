@@ -50,8 +50,8 @@ export const lastResultsQuery = queryOptions({
 export interface ResultsFilter {
   from: string; // ISO
   to: string; // ISO
-  pointIds?: string[];
-  parameterIds?: string[];
+  pointIds?: string[] | undefined;
+  parameterIds?: string[] | undefined;
 }
 
 /** Paged read of v_results (Data API returns at most 1000 rows per request). */

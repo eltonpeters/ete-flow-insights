@@ -19,7 +19,7 @@ export function fmtDay(day: string) {
   return `${d}/${m}/${y}`;
 }
 export function fmtMonth(key: string) {
-  const [y, m] = key.split("-").map(Number);
+  const [y, m] = key.split("-").map(Number) as [number, number];
   return new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString("pt-BR", { month: "short", year: "2-digit", timeZone: "UTC" });
 }
 export const WEATHER_LABEL = { sol: "Sol", nublado: "Nublado", chuva: "Chuva" } as const;

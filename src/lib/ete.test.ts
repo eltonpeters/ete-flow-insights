@@ -36,8 +36,8 @@ describe("eficiência de remoção", () => {
       { pointId: "out", parameterId: "dbo", value: 70, collectedAt: "2026-09-02T11:00:00Z" },
     ];
     const [m] = monthlyEfficiency(rows, "dbo", "in", "out");
-    expect(m.month).toBe("2026-09");
-    expect(m.efficiency).toBeCloseTo(80, 5);
+    expect(m!.month).toBe("2026-09");
+    expect(m!.efficiency).toBeCloseTo(80, 5);
   });
 });
 
@@ -79,7 +79,7 @@ describe("importação no padrão da aba Banco de Dados", () => {
     );
     expect(plan.rows).toHaveLength(2);
     expect(plan.collections).toHaveLength(1);
-    expect(plan.collections[0].day).toBe("2026-10-01");
+    expect(plan.collections[0]!.day).toBe("2026-10-01");
     expect(plan.unknownPoints.get("LAGOA 9")).toBe(1);
   });
 });

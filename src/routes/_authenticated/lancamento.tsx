@@ -113,7 +113,7 @@ function Lancamento() {
 
   const filled = rows.filter((r) => parseNumber(entries[r.prm.id]?.raw ?? "") !== null);
   const hasExternal = filled.some((r) => r.prm.analysis_type === "externa");
-  const missingAction = filled.filter((r) => statusOf(r.prm, r.pp, entries[r.prm.id].raw) === "nao_conforme" && !entries[r.prm.id].action.trim());
+  const missingAction = filled.filter((r) => statusOf(r.prm, r.pp, entries[r.prm.id]!.raw) === "nao_conforme" && !entries[r.prm.id]!.action.trim());
 
   function setEntry(id: string, patch: Partial<Entry>) {
     setEntries((e) => ({ ...e, [id]: { raw: "", qualifier: "=", action: "", ...e[id], ...patch } }));
@@ -121,9 +121,9 @@ function Lancamento() {
 
   async function save() {
     if (!point || !user) return;
-    if (!filled.length) return toast.error("Informe ao menos um resultado.");
-    if (!weather) return toast.error("Selecione a condição climática.");
-    if (missingAction.length) return toast.error("Descreva a ação corretiva dos resultados fora do padrão.");
+    if (!filled.length) { toast.error("Informe ao menos um resultado."); return; }
+    if (!weather) { toast.error("Selecione a condição climática."); return; }
+    if (missingAction.length) { toast.error("Descreva a ação corretiva dos resultados fora do padrão."); return; }
     setSaving(true);
     try {
       const collectedAt = new Date(`${day}T${time}:00-03:00`).toISOString();
@@ -151,7 +151,7 @@ function Lancamento() {
       if (error) throw error;
       const { error: e2 } = await supabase.from("results").insert(
         filled.map((r) => {
-          const en = entries[r.prm.id];
+          const en = entries[r.prm.id]!;
           return {
             collection_id: col.id,
             parameter_id: r.prm.id,

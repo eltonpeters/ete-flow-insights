@@ -71,7 +71,7 @@ function AuthPage() {
 
   async function signUp(e: React.FormEvent) {
     e.preventDefault();
-    if (password.length < 8) return toast.error("A senha precisa ter pelo menos 8 caracteres.");
+    if (password.length < 8) { toast.error("A senha precisa ter pelo menos 8 caracteres."); return; }
     setBusy(true);
     const { error } = await supabase.auth.signUp({
       email,
@@ -79,14 +79,14 @@ function AuthPage() {
       options: { emailRedirectTo: window.location.origin + "/agenda", data: { full_name: name } },
     });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setSent(true);
   }
 
   async function forgot() {
-    if (!email) return toast.error("Digite seu e-mail para receber o link.");
+    if (!email) { toast.error("Digite seu e-mail para receber o link."); return; }
     const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Enviamos um link para redefinir sua senha.");
   }
 

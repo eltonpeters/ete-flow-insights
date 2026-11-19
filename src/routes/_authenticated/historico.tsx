@@ -97,15 +97,15 @@ function Historico() {
   async function remove(r: ResultRow) {
     if (!confirm(`Excluir o resultado de ${r.parameter_name} (${fmtDateTime(r.collected_at!)})?`)) return;
     const { error } = await supabase.from("results").delete().eq("id", r.id!);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Resultado excluído.");
     qc.invalidateQueries();
   }
   async function openReport(r: ResultRow) {
     const { data: col } = await supabase.from("collections").select("report_file_path").eq("id", r.collection_id!).single();
-    if (!col?.report_file_path) return toast.info("Esta coleta não tem laudo anexado.");
+    if (!col?.report_file_path) { toast.info("Esta coleta não tem laudo anexado."); return; }
     const { data, error } = await supabase.storage.from("laudos").createSignedUrl(col.report_file_path, 120);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     window.location.assign(data.signedUrl);
   }
 

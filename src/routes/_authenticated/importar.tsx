@@ -51,13 +51,13 @@ function Importar() {
     setWb(book);
     setFileName(f.name);
     setDone(null);
-    const preferred = book.SheetNames.find((n) => n.toLowerCase().includes("banco")) ?? book.SheetNames[0];
+    const preferred = book.SheetNames.find((n) => n.toLowerCase().includes("banco")) ?? book.SheetNames[0] ?? "";
     analyze(book, preferred);
   }
   async function analyze(book: Workbook, name: string) {
     const XLSX = await import("xlsx");
     setSheet(name);
-    const records = XLSX.utils.sheet_to_json<Record<string, unknown>>(book.Sheets[name], { defval: null, raw: true });
+    const records = XLSX.utils.sheet_to_json<Record<string, unknown>>(book.Sheets[name]!, { defval: null, raw: true });
     setPlan(planImport(records, matchPoint, matchParam));
   }
 
@@ -86,7 +86,7 @@ function Importar() {
           .select("id");
         if (error) throw error;
         const results = part.flatMap((c, idx) =>
-          c.rows.map((r) => ({ collection_id: cols[idx].id, parameter_id: r.parameterId, value: r.value, qualifier: r.qualifier })),
+          c.rows.map((r) => ({ collection_id: cols[idx]!.id, parameter_id: r.parameterId, value: r.value, qualifier: r.qualifier })),
         );
         for (let j = 0; j < results.length; j += 1000) {
           const { error: e2 } = await supabase.from("results").insert(results.slice(j, j + 1000));

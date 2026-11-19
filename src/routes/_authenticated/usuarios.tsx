@@ -27,11 +27,16 @@ function Usuarios() {
   const qc = useQueryClient();
   const { data: people = [], isLoading } = useQuery({ ...profilesQuery, enabled: isAdmin });
 
-  async function setRole(userId: string, role: "admin" | "operador") {
+  async function setRole(userId: string, role: "admin" | "operador" | "nenhum") {
     const del = await supabase.from("user_roles").delete().eq("user_id", userId);
-    if (del.error) return toast.error(del.error.message);
+    if (del.error) { toast.error(del.error.message); return; }
+    if (role === "nenhum") {
+      toast.success("Acesso removido.");
+      qc.invalidateQueries({ queryKey: profilesQuery.queryKey });
+      return;
+    }
     const ins = await supabase.from("user_roles").insert({ user_id: userId, role });
-    if (ins.error) return toast.error(ins.error.message);
+    if (ins.error) { toast.error(ins.error.message); return; }
     toast.success("Perfil atualizado.");
     qc.invalidateQueries({ queryKey: profilesQuery.queryKey });
   }
@@ -39,7 +44,7 @@ function Usuarios() {
   if (!isAdmin) return <EmptyState title="Acesso restrito" text="Somente Administradores podem gerenciar usuários." />;
   return (
     <>
-      <PageHeader title="Usuários" subtitle="Novos cadastros entram como Operador de campo." />
+      <PageHeader title="Usuários" subtitle="Novos cadastros entram como Operador de campo. “Sem acesso” bloqueia a leitura dos dados." />
       <div className="surface overflow-x-auto">
         <table className="w-full min-w-[600px] text-sm">
           <thead className="bg-muted/70 text-left text-xs uppercase tracking-wide text-muted-foreground">
@@ -57,11 +62,11 @@ function Usuarios() {
                     <span className="font-medium">Administrador / Engenheiro (você)</span>
                   ) : (
                     <SimpleSelect
-                      value={p.roles.includes("admin") ? "admin" : "operador"}
-                      onChange={(v) => setRole(p.id, v as "admin" | "operador")}
+                      value={p.roles.includes("admin") ? "admin" : p.roles.includes("operador") ? "operador" : "nenhum"}
+                      onChange={(v) => setRole(p.id, v as "admin" | "operador" | "nenhum")}
                       className="w-60"
                       label={`Perfil de ${p.full_name}`}
-                      options={[{ value: "operador", label: "Operador de campo" }, { value: "admin", label: "Administrador / Engenheiro" }]}
+                      options={[{ value: "operador", label: "Operador de campo" }, { value: "admin", label: "Administrador / Engenheiro" }, { value: "nenhum", label: "Sem acesso" }]}
                     />
                   )}
                 </td>

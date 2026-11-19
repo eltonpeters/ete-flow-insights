@@ -30,7 +30,7 @@ export const Route = createFileRoute("/_authenticated/relatorio")({
 
 function monthOptions() {
   const today = localDay(new Date());
-  const [y, m] = today.split("-").map(Number);
+  const [y, m] = today.split("-").map(Number) as [number, number];
   return Array.from({ length: 18 }).map((_, i) => {
     const d = new Date(Date.UTC(y, m - 1 - i, 15));
     const key = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
@@ -45,8 +45,8 @@ function Relatorio() {
   const { data: params } = useSuspenseQuery(parametersQuery);
   const { data: plan } = useSuspenseQuery(planQuery);
   const months = useMemo(monthOptions, []);
-  const [month, setMonth] = useState(months[1].value);
-  const [y, m] = month.split("-").map(Number);
+  const [month, setMonth] = useState(months[1]!.value);
+  const [y, m] = month.split("-").map(Number) as [number, number];
   const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const from = `${month}-01T00:00:00-03:00`;
   const to = `${month}-${String(lastDay).padStart(2, "0")}T23:59:59-03:00`;

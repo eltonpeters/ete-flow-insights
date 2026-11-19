@@ -29,6 +29,13 @@
       "when": 1794941605334,
       "tag": "0003_agenda_last_results",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795046568165,
+      "tag": "0004_restrict_reads_to_team",
+      "breakpoints": true
     }
   ]
 }
