@@ -129,7 +129,7 @@ function Lancamento() {
       const collectedAt = new Date(`${day}T${time}:00-03:00`).toISOString();
       let filePath: string | null = null;
       if (file && hasExternal) {
-        filePath = `${point.code}/${day}-${crypto.randomUUID()}-${file.name.replace(/[^\w.-]/g, "_")}`;
+        filePath = `${user.id}/${point.code}/${day}-${crypto.randomUUID()}-${file.name.replace(/[^\w.-]/g, "_")}`;
         const up = await supabase.storage.from("laudos").upload(filePath, file);
         if (up.error) throw up.error;
       }

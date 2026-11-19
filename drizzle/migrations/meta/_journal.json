@@ -36,6 +36,13 @@
       "when": 1795046568165,
       "tag": "0004_restrict_reads_to_team",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795047001608,
+      "tag": "0005_bind_laudos_storage_to_owner",
+      "breakpoints": true
     }
   ]
 }
