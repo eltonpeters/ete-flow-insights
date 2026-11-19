@@ -56,3 +56,30 @@ export function overallEfficiency(rows: EffRow[], parameterId: string, inPointId
   const o = rows.filter((r) => r.parameterId === parameterId && r.pointId === outPointId).map((r) => r.value);
   return { inflow: avg(i), outflow: avg(o), efficiency: removalEfficiency(avg(i), avg(o)) };
 }
+
+export type RuleResult = "remocao" | "concentracao" | "nao_atende" | "acompanhamento" | "sem_dados";
+
+/**
+ * LAO rule "X mg/L ou Y% de remoção": met when the mean effluent concentration is within
+ * the maximum OR the removal efficiency reaches the minimum.
+ */
+export function dischargeRule(
+  efficiency: number | null,
+  outflowAvg: number | null,
+  maxValue: number | null | undefined,
+  removalMinPct: number | null | undefined,
+): RuleResult {
+  if (removalMinPct == null) return "acompanhamento";
+  if (efficiency == null && outflowAvg == null) return "sem_dados";
+  if (efficiency != null && efficiency >= removalMinPct) return "remocao";
+  if (maxValue != null && outflowAvg != null && outflowAvg <= maxValue) return "concentracao";
+  return "nao_atende";
+}
+
+export const RULE_LABEL: Record<RuleResult, string> = {
+  remocao: "Atende (remoção)",
+  concentracao: "Atende (concentração)",
+  nao_atende: "Não atende",
+  acompanhamento: "Acompanhamento",
+  sem_dados: "Sem dados",
+};

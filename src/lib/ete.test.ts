@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { complianceRate, evaluateStatus } from "./compliance";
-import { monthlyEfficiency, removalEfficiency } from "./efficiency";
+import { dischargeRule, monthlyEfficiency, removalEfficiency } from "./efficiency";
 import { agendaItem, nextDue } from "./schedule";
 import { buildMatcher, parseNumber, parseQualifier, planImport } from "./import";
 
@@ -38,6 +38,16 @@ describe("eficiência de remoção", () => {
     const [m] = monthlyEfficiency(rows, "dbo", "in", "out");
     expect(m!.month).toBe("2026-09");
     expect(m!.efficiency).toBeCloseTo(80, 5);
+  });
+});
+
+describe("regra LAO: concentração OU remoção", () => {
+  it("Fósforo 4,0 mg/L ou 75%: saída 3,8 com 43% de remoção atende pela concentração", () => {
+    expect(dischargeRule(43, 3.8, 4, 75)).toBe("concentracao");
+  });
+  it("DBO 60 mg/L ou 80%: saída 66 com 82% atende pela remoção; saída 66 com 70% não atende", () => {
+    expect(dischargeRule(82, 66, 60, 80)).toBe("remocao");
+    expect(dischargeRule(70, 66, 60, 80)).toBe("nao_atende");
   });
 });
 

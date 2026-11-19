@@ -182,7 +182,7 @@ function Historico() {
             ))}
           </tbody>
         </table>
-        {list.length === 0 && <div className="p-8 text-center text-sm text-muted-foreground">Nenhum resultado com estes filtros.</div>}
+        {list.length === 0 && !isFetching && <div className="p-8 text-center text-sm text-muted-foreground">Nenhum resultado com estes filtros.</div>}
       </div>
       {list.length > limit && (
         <div className="mt-4 text-center">

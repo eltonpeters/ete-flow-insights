@@ -6,7 +6,7 @@ import { PeriodFilter } from "@/components/app/bits";
 import { InOutEfficiencyChart, StageProfileChart } from "@/components/app/charts";
 import { usePeriod } from "@/hooks/use-period";
 import { parametersQuery, pointsQuery, resultsQuery } from "@/lib/data";
-import { monthlyEfficiency, overallEfficiency, type EffRow } from "@/lib/efficiency";
+import { dischargeRule, monthlyEfficiency, overallEfficiency, RULE_LABEL, type EffRow } from "@/lib/efficiency";
 import { fmtMonth, fmtNum, fmtPct } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -54,7 +54,8 @@ function Comparar() {
       return { name: pt.code, value: v.length ? v.reduce((a, b) => a + b, 0) / v.length : null };
     })
     .filter((s) => s.value != null);
-  const meets = param.removal_min_pct == null || (overall.efficiency ?? 0) >= param.removal_min_pct;
+  const rule = dischargeRule(overall.efficiency, overall.outflow, param.max_value, param.removal_min_pct);
+  const meets = rule !== "nao_atende";
 
   return (
     <>
@@ -90,7 +91,7 @@ function Comparar() {
           <div className="text-sm text-muted-foreground">Eficiência global</div>
           <div className={cn("font-display text-2xl font-bold", overall.efficiency != null && (meets ? "text-ok-foreground" : "text-bad-foreground"))}>{fmtPct(overall.efficiency)}</div>
           <div className="text-xs text-muted-foreground">
-            {param.removal_min_pct != null ? `${meets ? "Atende" : "Não atende"} ao mínimo de ${param.removal_min_pct}%` : "Sem exigência de remoção"}
+            {param.removal_min_pct != null ? `${RULE_LABEL[rule]} · LAO: ${param.max_value ?? "—"} ${param.unit} ou ${param.removal_min_pct}%` : "Sem exigência de remoção"}
           </div>
         </div>
       </div>

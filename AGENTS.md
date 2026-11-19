@@ -28,3 +28,13 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules (ETE analyses app)
+
+- Result compliance status is computed in the database (`set_result_status` trigger using `evaluate_result_status`); `src/lib/compliance.ts` mirrors it for live form colors — change both together so UI and stored status never disagree.
+- Limits live on `parameters` with optional per-point overrides on `point_parameters`; points with `evaluate_compliance = false` always store `sem_limite`. Editing limits re-triggers status recomputation automatically.
+- Removal efficiency uses the `entrada` and `saida` point roles and monthly/period averages (`src/lib/efficiency.ts`); "X mg/L ou Y%" license rules go through `dischargeRule`.
+- Read access is team-scoped via `is_team_member(auth.uid())` (any row in `user_roles`); writes to configuration are admin-only, collections/results are writable by their author or an admin.
+- Dashboards read the flat `v_results` view (security_invoker) through `fetchResults`, which pages past the 1000-row API limit.
+- History import follows the "Banco de Dados" sheet columns and matches points/parameters by code, name or `aliases`.
+- Pure business rules are covered in `src/lib/ete.test.ts`; keep tests in sync when rules change.

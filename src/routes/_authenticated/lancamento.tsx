@@ -236,16 +236,16 @@ function Lancamento() {
                         <SelectItem value=">">&gt;</SelectItem>
                       </SelectContent>
                     </Select>
-                    <div className="relative">
+                    <div className="flex items-center gap-2">
                       <Input
                         inputMode="decimal"
                         aria-label={`Resultado ${prm.name}`}
                         value={en.raw}
                         onChange={(e) => setEntry(prm.id, { raw: e.target.value })}
                         placeholder="0,0"
-                        className={cn("h-12 w-36 border-2 pr-14 text-right text-lg font-semibold", st ? `field-${st}` : "field-sem_limite")}
+                        className={cn("h-12 w-32 border-2 text-right text-lg font-semibold", st ? `field-${st}` : "field-sem_limite")}
                       />
-                      <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-muted-foreground">{prm.unit !== "-" ? prm.unit : ""}</span>
+                      <span className="w-[72px] text-xs font-medium text-muted-foreground">{prm.unit !== "-" ? prm.unit : ""}</span>
                     </div>
                   </div>
                 </div>

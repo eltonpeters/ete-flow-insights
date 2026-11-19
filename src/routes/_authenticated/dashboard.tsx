@@ -8,7 +8,7 @@ import { TimeSeriesChart } from "@/components/app/charts";
 import { usePeriod } from "@/hooks/use-period";
 import { complianceRate, limitLabel, type ResultStatus } from "@/lib/compliance";
 import { parametersQuery, pointsQuery, resultsQuery } from "@/lib/data";
-import { overallEfficiency, type EffRow } from "@/lib/efficiency";
+import { dischargeRule, overallEfficiency, RULE_LABEL, type EffRow } from "@/lib/efficiency";
 import { fmtDateTime, fmtNum, fmtPct } from "@/lib/format";
 import { periodRange } from "@/lib/period";
 import { cn } from "@/lib/utils";
@@ -76,7 +76,7 @@ function Dashboard() {
     <>
       <PageHeader
         title="Painel analítico"
-        subtitle={`${outPoint?.name ?? "Saída"} · ${isFetching ? "atualizando…" : `${rows.length} resultados no período`}`}
+        subtitle={`ETE do SAMAE de São Ludgero · ${isFetching ? "atualizando…" : `${rows.length.toLocaleString("pt-BR")} resultados no período`}`}
       />
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <PeriodFilter value={p.period} onChange={p.setPeriod} from={p.from} to={p.to} onFrom={p.setFrom} onTo={p.setTo} />
@@ -143,7 +143,8 @@ function Dashboard() {
               const prm = params.find((x) => x.acronym === acr);
               if (!prm || !inPoint || !outPoint) return null;
               const e = overallEfficiency(effRows, prm.id, inPoint.id, outPoint.id);
-              const ok = prm.removal_min_pct == null || (e.efficiency ?? 0) >= prm.removal_min_pct;
+              const rule = dischargeRule(e.efficiency, e.outflow, prm.max_value, prm.removal_min_pct);
+              const ok = rule !== "nao_atende";
               return (
                 <div key={acr} className="rounded-lg border p-3">
                   <div className="flex items-center justify-between">
@@ -157,7 +158,7 @@ function Dashboard() {
                   </div>
                   <div className="mt-1.5 flex justify-between text-xs text-muted-foreground">
                     <span>{fmtNum(e.inflow, 1)} → {fmtNum(e.outflow, 1)} {prm.unit}</span>
-                    <span>{prm.removal_min_pct != null ? `mín. ${prm.removal_min_pct}%` : "acompanhamento"}</span>
+                    <span>{prm.removal_min_pct != null ? `${RULE_LABEL[rule]} · ${prm.max_value ?? "—"} ${prm.unit} ou ${prm.removal_min_pct}%` : "acompanhamento"}</span>
                   </div>
                 </div>
               );

@@ -4,11 +4,11 @@ import { useMemo, useState } from "react";
 import { Printer } from "lucide-react";
 import { PageHeader } from "@/components/app/AppShell";
 import { SimpleSelect, StatusBadge } from "@/components/app/bits";
-import { InOutEfficiencyChart } from "@/components/app/charts";
+import { TimeSeriesChart } from "@/components/app/charts";
 import { Button } from "@/components/ui/button";
 import { complianceRate, limitLabel, type ResultStatus } from "@/lib/compliance";
 import { ETE_NAME, ETE_ORG, parametersQuery, planQuery, pointsQuery, resultsQuery } from "@/lib/data";
-import { overallEfficiency, type EffRow } from "@/lib/efficiency";
+import { dischargeRule, overallEfficiency, RULE_LABEL, type EffRow } from "@/lib/efficiency";
 import { fmtDateTime, fmtNum, fmtPct, WEATHER_LABEL } from "@/lib/format";
 import { localDay } from "@/lib/schedule";
 import { cn } from "@/lib/utils";
@@ -34,7 +34,8 @@ function monthOptions() {
   return Array.from({ length: 18 }).map((_, i) => {
     const d = new Date(Date.UTC(y, m - 1 - i, 15));
     const key = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
-    return { value: key, label: d.toLocaleDateString("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" }) };
+    const l = d.toLocaleDateString("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" });
+    return { value: key, label: l.charAt(0).toUpperCase() + l.slice(1) };
   });
 }
 
@@ -82,13 +83,6 @@ function Relatorio() {
     : [];
 
   const dbo = params.find((x) => x.acronym === "DBO");
-  const dboMonthly =
-    dbo && inPoint && outPoint
-      ? (() => {
-          const e = overallEfficiency(effRows, dbo.id, inPoint.id, outPoint.id);
-          return [{ month, inflow: e.inflow, outflow: e.outflow, efficiency: e.efficiency }];
-        })()
-      : [];
 
   return (
     <>
@@ -98,7 +92,7 @@ function Relatorio() {
           subtitle="Use “Imprimir / Salvar PDF” e escolha “Salvar como PDF” na janela de impressão."
           actions={
             <>
-              <SimpleSelect value={month} onChange={setMonth} label="Mês" className="w-52 capitalize" options={months} />
+              <SimpleSelect value={month} onChange={setMonth} label="Mês" className="w-52" options={months} />
               <Button onClick={() => window.print()}><Printer /> Imprimir / Salvar PDF</Button>
             </>
           }
@@ -114,7 +108,7 @@ function Relatorio() {
           </div>
           <div className="text-right">
             <div className="text-xs text-muted-foreground">Competência</div>
-            <div className="font-display text-lg font-bold capitalize">{label}</div>
+            <div className="font-display text-lg font-bold">{label}</div>
           </div>
         </header>
 
@@ -157,25 +151,26 @@ function Relatorio() {
                     const prm = params.find((x) => x.acronym === acr);
                     if (!prm || !inPoint || !outPoint) return null;
                     const e = overallEfficiency(effRows, prm.id, inPoint.id, outPoint.id);
-                    const ok = prm.removal_min_pct == null ? null : (e.efficiency ?? 0) >= prm.removal_min_pct;
+                    const rule = dischargeRule(e.efficiency, e.outflow, prm.max_value, prm.removal_min_pct);
                     return (
                       <tr key={acr}>
                         <td className="border px-2 py-1.5">{prm.name} ({prm.unit})</td>
                         <td className="border px-2 py-1.5 text-right tabular-nums">{fmtNum(e.inflow, 1)}</td>
                         <td className="border px-2 py-1.5 text-right tabular-nums">{fmtNum(e.outflow, 1)}</td>
                         <td className="border px-2 py-1.5 text-right font-semibold tabular-nums">{fmtPct(e.efficiency)}</td>
-                        <td className="border px-2 py-1.5 text-right">{prm.removal_min_pct != null ? `≥ ${prm.removal_min_pct}%` : "—"}</td>
-                        <td className={cn("border px-2 py-1.5 font-semibold", ok === true && "text-ok-foreground", ok === false && "text-bad-foreground")}>
-                          {e.efficiency == null ? "Sem dados" : ok === null ? "Acompanhamento" : ok ? "Atende" : "Não atende"}
+                        <td className="border px-2 py-1.5 text-right">{prm.removal_min_pct != null ? `${prm.max_value ?? "—"} ${prm.unit} ou ≥ ${prm.removal_min_pct}%` : "—"}</td>
+                        <td className={cn("border px-2 py-1.5 font-semibold", (rule === "remocao" || rule === "concentracao") && "text-ok-foreground", rule === "nao_atende" && "text-bad-foreground")}>
+                          {e.efficiency == null && e.outflow == null ? "Sem dados" : RULE_LABEL[rule]}
                         </td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
-              {dbo && (
-                <div className="mt-3 h-[220px]">
-                  <InOutEfficiencyChart data={dboMonthly} parameter={dbo} height={220} />
+              {dbo && inPoint && outPoint && (
+                <div className="avoid-break mt-4">
+                  <div className="mb-1 text-xs font-semibold text-muted-foreground">DBO 5,20 – entrada × saída no mês</div>
+                  <TimeSeriesChart rows={rows} parameter={dbo} points={[inPoint, outPoint]} height={220} />
                 </div>
               )}
             </section>
