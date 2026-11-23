@@ -64,7 +64,7 @@ function Historico() {
       const pt = pointMap.get(r.point_id!);
       const pp = plan.find((x) => x.point_id === r.point_id && x.parameter_id === r.parameter_id);
       return {
-        Local: pt?.code ?? r.point_code,
+        Local: pt?.name ?? r.point_name,
         Data: localDay(r.collected_at!),
         Hora: new Date(r.collected_at!).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }),
         Parametro: r.parameter_name,
@@ -155,7 +155,7 @@ function Historico() {
                 <td className="whitespace-nowrap px-4 py-3">
                   <div className="flex items-center gap-2">{fmtDateTime(r.collected_at!)} <WeatherIcon w={r.weather} className="size-4 text-muted-foreground" /></div>
                 </td>
-                <td className="px-4 py-3 font-medium">{r.point_code}</td>
+                <td className="px-4 py-3 font-medium">{r.point_name}</td>
                 <td className="px-4 py-3">
                   {r.parameter_name}
                   {r.corrective_action && <div className="mt-1 max-w-xs text-xs text-muted-foreground">Ação: {r.corrective_action}</div>}
