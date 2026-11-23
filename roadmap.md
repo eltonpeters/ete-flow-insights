@@ -9,3 +9,4 @@
 - [x] Relatório mensal para impressão/PDF
 - [x] Importação de histórico (padrão aba "Banco de Dados")
 - [x] Configurações (pontos, parâmetros, frequências) e usuários
+- [x] Unificar Lagoa 2 e Saída (efluente tratado) num único ponto "Efluente Tratado (Lagoa 2)"

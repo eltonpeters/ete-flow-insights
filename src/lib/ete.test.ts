@@ -92,4 +92,19 @@ describe("importação no padrão da aba Banco de Dados", () => {
     expect(plan.collections[0]!.day).toBe("2026-10-01");
     expect(plan.unknownPoints.get("LAGOA 9")).toBe(1);
   });
+  it("LAGOA 2 e SAÍDA ETE da planilha caem no mesmo ponto (efluente tratado)", () => {
+    const keys = ["SAIDA", "Efluente Tratado (Lagoa 2)", "lagoa 2", "lagoa2", "l2", "saída ete", "saida ete", "efluente tratado"];
+    const mp = buildMatcher([{ id: "SAIDA", keys }]);
+    const mq = buildMatcher([{ id: "Q1", keys: ["DBO"] }]);
+    const plan = planImport(
+      [
+        { Local: "LAGOA 2", Data: "01/10/2026", Parametro: "DBO", Resultado: 45 },
+        { Local: "SAÍDA ETE", Data: "02/10/2026", Parametro: "DBO", Resultado: 40 },
+      ],
+      mp,
+      mq,
+    );
+    expect(plan.unknownPoints.size).toBe(0);
+    expect(plan.rows.map((r) => r.pointId)).toEqual(["SAIDA", "SAIDA"]);
+  });
 });

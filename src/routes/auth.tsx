@@ -106,7 +106,7 @@ function AuthPage() {
         </div>
         <div>
           <h1 className="font-display text-4xl font-extrabold leading-tight">Cada coleta registrada,<br />cada limite acompanhado.</h1>
-          <p className="mt-4 max-w-md opacity-85">Esgoto bruto, reator UASB, Lagoa 1, Lagoa 2 (saída) e Rio Braço do Norte em um só lugar.</p>
+          <p className="mt-4 max-w-md opacity-85">Esgoto bruto, reator UASB, Lagoa 1, efluente tratado (Lagoa 2) e Rio Braço do Norte em um só lugar.</p>
         </div>
         <p className="text-xs opacity-70">Serviço Autônomo Municipal de Água e Esgoto</p>
       </div>
