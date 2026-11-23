@@ -36,7 +36,9 @@ export function parseQualifier(obs: unknown, result: unknown): "<" | ">" | null 
   return null;
 }
 
-/** Accepts Date, Excel serial number, ISO "YYYY-MM-DD" or "DD/MM/YYYY". Returns YYYY-MM-DD. */
+const MONTHS_PT = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+
+/** Accepts Date, Excel serial number, ISO "YYYY-MM-DD", "DD/MM/YYYY" or month-only "jan/19" / "jan/2019" (day 01). Returns YYYY-MM-DD. */
 export function parseDate(raw: unknown): string | null {
   if (raw === null || raw === undefined || raw === "") return null;
   if (raw instanceof Date && !Number.isNaN(raw.getTime())) {
@@ -51,6 +53,14 @@ export function parseDate(raw: unknown): string | null {
   if (m) return `${m[1]}-${m[2]}-${m[3]}`;
   m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
   if (m) return `${m[3]}-${m[2]!.padStart(2, "0")}-${m[1]!.padStart(2, "0")}`;
+  m = normalize(s).match(/^([a-z]{3})[a-z]*\.?[/\-\s]+(\d{2}|\d{4})$/);
+  if (m) {
+    const month = MONTHS_PT.indexOf(m[1]!);
+    if (month >= 0) {
+      const year = m[2]!.length === 2 ? 2000 + Number(m[2]) : Number(m[2]);
+      return `${year}-${String(month + 1).padStart(2, "0")}-01`;
+    }
+  }
   return null;
 }
 

@@ -10,3 +10,5 @@
 - [x] Importação de histórico (padrão aba "Banco de Dados")
 - [x] Configurações (pontos, parâmetros, frequências) e usuários
 - [x] Unificar Lagoa 2 e Saída (efluente tratado) num único ponto "Efluente Tratado (Lagoa 2)"
+- [ ] Lançar análise: laboratório, nº do laudo e anexo sempre disponíveis (com sugestões de laboratórios)
+- [ ] Apagar dados de simulação e carregar dados reais de banco_de_dados.csv (jan/2019–out/2026), com novos parâmetros e plano de coleta pela planilha
