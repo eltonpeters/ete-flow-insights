@@ -67,7 +67,7 @@ function Lancamento() {
   const [time, setTime] = useState(nowTime());
   const [responsible, setResponsible] = useState("");
   const [weather, setWeather] = useState<Weather | null>(null);
-  const [lab, setLab] = useState("CISAM");
+  const [labInput, setLab] = useState<string | null>(null);
   const [report, setReport] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [notes, setNotes] = useState("");
@@ -113,6 +113,7 @@ function Lancamento() {
 
   const filled = rows.filter((r) => parseNumber(entries[r.prm.id]?.raw ?? "") !== null);
   const hasExternal = filled.some((r) => r.prm.analysis_type === "externa");
+  const lab = labInput ?? (hasExternal ? "CISAM" : "ETE (bancada)");
   const missingAction = filled.filter((r) => statusOf(r.prm, r.pp, entries[r.prm.id]!.raw) === "nao_conforme" && !entries[r.prm.id]!.action.trim());
 
   function setEntry(id: string, patch: Partial<Entry>) {
@@ -128,7 +129,7 @@ function Lancamento() {
     try {
       const collectedAt = new Date(`${day}T${time}:00-03:00`).toISOString();
       let filePath: string | null = null;
-      if (file && hasExternal) {
+      if (file) {
         filePath = `${user.id}/${point.code}/${day}-${crypto.randomUUID()}-${file.name.replace(/[^\w.-]/g, "_")}`;
         const up = await supabase.storage.from("laudos").upload(filePath, file);
         if (up.error) throw up.error;
@@ -140,8 +141,8 @@ function Lancamento() {
           collected_at: collectedAt,
           responsible,
           weather,
-          laboratory: hasExternal ? lab : "ETE (bancada)",
-          report_number: hasExternal ? report || null : null,
+          laboratory: lab.trim() || null,
+          report_number: report.trim() || null,
           report_file_path: filePath,
           notes: notes || null,
           created_by: user.id,
@@ -168,6 +169,7 @@ function Lancamento() {
       setNotes("");
       setReport("");
       setFile(null);
+      setLab(null);
       navigate({ to: "/agenda" });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao salvar.");
@@ -301,12 +303,15 @@ function Lancamento() {
               </div>
               {weather === "chuva" && <p className="text-xs text-muted-foreground">Chuva registrada: ajuda a justificar diluição e aumento de vazão.</p>}
             </div>
-            {hasExternal && (
+            {(
               <div className="space-y-3 rounded-lg border border-dashed p-3">
-                <div className="text-sm font-semibold">Análise externa</div>
+                <div className="text-sm font-semibold">Laboratório e laudo</div>
                 <div className="space-y-1.5">
                   <Label htmlFor="lab">Laboratório</Label>
-                  <Input id="lab" value={lab} onChange={(e) => setLab(e.target.value)} className="h-10" />
+                  <Input id="lab" list="labs" value={lab} onChange={(e) => setLab(e.target.value)} placeholder="Escolha ou digite um novo" className="h-10" />
+                  <datalist id="labs">
+                    {["CISAM", "PROJELAB", "ETE (bancada)"].map((l) => <option key={l} value={l} />)}
+                  </datalist>
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="rep">Nº do laudo</Label>

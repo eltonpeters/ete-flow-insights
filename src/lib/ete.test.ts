@@ -108,3 +108,11 @@ describe("importação no padrão da aba Banco de Dados", () => {
     expect(plan.rows.map((r) => r.pointId)).toEqual(["SAIDA", "SAIDA"]);
   });
 });
+
+describe("datas mês/ano da planilha", () => {
+  it("jan/19 vira 2019-01-01 e out/2026 vira 2026-10-01", async () => {
+    const { parseDate } = await import("./import");
+    expect(parseDate("jan/19")).toBe("2019-01-01");
+    expect(parseDate("out/2026")).toBe("2026-10-01");
+  });
+});

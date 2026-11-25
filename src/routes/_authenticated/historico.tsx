@@ -36,7 +36,7 @@ function Historico() {
   const { data: plan } = useSuspenseQuery(planQuery);
   const { isAdmin, user } = useAuth();
   const qc = useQueryClient();
-  const p = usePeriod("30d");
+  const p = usePeriod("365d");
   const [pointId, setPointId] = useState("all");
   const [paramId, setParamId] = useState("all");
   const [status, setStatus] = useState("all");

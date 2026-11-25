@@ -10,7 +10,6 @@ import { complianceRate, limitLabel, type ResultStatus } from "@/lib/compliance"
 import { parametersQuery, pointsQuery, resultsQuery } from "@/lib/data";
 import { dischargeRule, overallEfficiency, RULE_LABEL, type EffRow } from "@/lib/efficiency";
 import { fmtDateTime, fmtNum, fmtPct } from "@/lib/format";
-import { periodRange } from "@/lib/period";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -41,9 +40,9 @@ function Dashboard() {
     ...resultsQuery({ from: p.range.from, to: p.range.to }),
     placeholderData: keepPreviousData,
   });
-  const month = periodRange("30d");
-  const monthStart = `${month.toDay.slice(0, 7)}-01`;
-  const { data: monthRows = [] } = useQuery(resultsQuery({ from: `${monthStart}T00:00:00-03:00`, to: month.to }));
+  // Latest month with data in the selected period (lab analyses are monthly, so the current month is often still empty).
+  const lastMonth = useMemo(() => rows.reduce((m, r) => (r.collected_at && r.collected_at.slice(0, 7) > m ? r.collected_at.slice(0, 7) : m), ""), [rows]);
+  const monthRows = useMemo(() => rows.filter((r) => r.collected_at?.slice(0, 7) === lastMonth), [rows, lastMonth]);
 
   const inPoint = points.find((x) => x.role === "entrada");
   const outPoint = points.find((x) => x.role === "saida");
@@ -102,7 +101,7 @@ function Dashboard() {
           value={fmtPct(monthEff?.efficiency)}
           icon={<Gauge />}
           tone={monthEff?.efficiency == null ? "default" : monthEff.efficiency >= (dbo?.removal_min_pct ?? 80) ? "ok" : "bad"}
-          hint={`mínimo exigido ${dbo?.removal_min_pct ?? 80}% · ${new Date().toLocaleDateString("pt-BR", { month: "long", timeZone: "America/Sao_Paulo" })}`}
+          hint={`mínimo exigido ${dbo?.removal_min_pct ?? 80}% · ${lastMonth ? new Date(`${lastMonth}-15T12:00:00Z`).toLocaleDateString("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" }) : "sem dados"}`}
         />
         <KpiCard label="Análises realizadas" value={filtered.length.toLocaleString("pt-BR")} icon={<FlaskConical />} hint="no período e ponto selecionados" />
         <KpiCard
